@@ -55,6 +55,11 @@ func _ready() -> void:
 	
 	close_drawing_btn.pressed.connect(func(): drawing_menu.hide())
 	
+	# Connect visibility changes to automatically update menu open state
+	build_menu.visibility_changed.connect(_update_menu_open_state)
+	finger_menu.visibility_changed.connect(_update_menu_open_state)
+	drawing_menu.visibility_changed.connect(_update_menu_open_state)
+	
 	# Connect World Nodes
 	$PentacleAltar.clicked.connect(_on_pentacle_altar_clicked)
 	$SacrificeAltar.clicked_finger_sacrifice.connect(_on_sacrifice_altar_clicked)
@@ -95,13 +100,14 @@ func _on_night_timer_updated(time_left: float, total_duration: float) -> void:
 
 func _on_fingers_changed(count: int) -> void:
 	finger_warning_label.text = "Fingers Left: %d" % count
-	if count == 0:
-		finger_warning_label.text += " (CANNOT DRAW)"
+	if count == 1:
+		finger_warning_label.text += ", mandatory to draw"
 
 func _on_start_night_pressed() -> void:
 	game_state.start_night()
 
 func _on_building_spot_clicked(spot: Area2D) -> void:
+	if game_state.is_menu_open: return
 	if game_state.current_phase == game_state.GamePhase.DAY:
 		active_spot = spot
 		if spot.current_building == null:
@@ -126,16 +132,18 @@ func _on_build_selected(building_id: String) -> void:
 			print("Not enough power to build!")
 
 func _on_pentacle_altar_clicked() -> void:
+	if game_state.is_menu_open: return
 	if game_state.current_phase == game_state.GamePhase.NIGHT:
 		drawing_menu.show()
 
 func _on_sacrifice_altar_clicked() -> void:
+	if game_state.is_menu_open: return
 	if game_state.current_phase == game_state.GamePhase.NIGHT:
 		_on_fingers_changed(game_state.fingers_count)
 		finger_menu.show()
 
 func _on_sacrifice_finger_pressed() -> void:
-	if game_state.fingers_count > 0:
+	if game_state.fingers_count > 1:
 		$SacrificeAltar.sacrifice_finger()
 		finger_menu.hide()
 
@@ -143,3 +151,7 @@ func _on_demon_phase_progressed(current_phase: int, progress_ratio: float) -> vo
 	demon_progress_bar.max_value = 100.0
 	demon_progress_bar.value = progress_ratio * 100.0
 	demon_phase_label.text = "Demon Evolving (Phase %d):" % current_phase
+
+func _update_menu_open_state() -> void:
+	if game_state:
+		game_state.is_menu_open = build_menu.visible or finger_menu.visible or drawing_menu.visible

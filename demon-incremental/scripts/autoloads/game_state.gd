@@ -35,10 +35,12 @@ var blood: float = 0.0:
 		blood = max(0.0, val)
 		currency_changed.emit("blood", blood)
 
-var fingers_count: int = 10:
+var fingers_count: int = 5:
 	set(val):
-		fingers_count = clamp(val, 0, 10)
+		fingers_count = clamp(val, 0, 5)
 		fingers_changed.emit(fingers_count)
+
+var is_menu_open: bool = false
 
 # Night phase timer
 var night_duration: float = 30.0

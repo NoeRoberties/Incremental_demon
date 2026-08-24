@@ -18,6 +18,10 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	var game_state = get_node_or_null("/root/GameState")
+	if game_state and game_state.is_menu_open:
+		return
+		
 	# Camera horizontal movement
 	var move_direction := 0.0
 	if Input.is_action_pressed("camera_left"):

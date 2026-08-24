@@ -9,6 +9,7 @@ var is_drawing: bool = false
 var is_completing: bool = false
 var completion_timer: float = 0.0
 var completion_duration: float = 0.4
+var finger_count: int = 0
 
 # Array of Arrays of Dictionaries: {"pos": Vector2, "drawn": bool}
 var current_shape_points: Array = []
@@ -17,12 +18,21 @@ func _ready() -> void:
 	# Enable processing for the completion timer
 	set_process(true)
 	
+	# Connect to GameState's fingers_changed signal
+	var game_state = get_node_or_null("/root/GameState")
+	if game_state:
+		game_state.fingers_changed.connect(_on_fingers_changed)
+		finger_count = game_state.fingers_count
+	
 	# Initial positioning
 	Center = size / 2.0
 	# Shift slightly up to leave room for labels/buttons if needed
 	Center.y -= 10.0
 	generate_shape()
 	queue_redraw()
+	
+func _on_fingers_changed(count: int) -> void:
+	finger_count = count
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
@@ -40,12 +50,13 @@ func generate_shape() -> void:
 		phase = game_state.demon_evolution_phase
 		
 	var segments = []
+	var rand_rot = randf_range(0.0, TAU)
 	
 	if phase == 1:
 		# Equilateral Triangle
-		var v0 = Center + Vector2.UP.rotated(deg_to_rad(0)) * Radius
-		var v1 = Center + Vector2.UP.rotated(deg_to_rad(120)) * Radius
-		var v2 = Center + Vector2.UP.rotated(deg_to_rad(240)) * Radius
+		var v0 = Center + Vector2.UP.rotated(rand_rot + deg_to_rad(0)) * Radius
+		var v1 = Center + Vector2.UP.rotated(rand_rot + deg_to_rad(120)) * Radius
+		var v2 = Center + Vector2.UP.rotated(rand_rot + deg_to_rad(240)) * Radius
 		segments = [
 			[v0, v1],
 			[v1, v2],
@@ -53,10 +64,10 @@ func generate_shape() -> void:
 		]
 	elif phase == 2:
 		# Inverted Diamond/Square
-		var v0 = Center + Vector2.UP.rotated(deg_to_rad(0)) * Radius
-		var v1 = Center + Vector2.UP.rotated(deg_to_rad(90)) * Radius
-		var v2 = Center + Vector2.UP.rotated(deg_to_rad(180)) * Radius
-		var v3 = Center + Vector2.UP.rotated(deg_to_rad(270)) * Radius
+		var v0 = Center + Vector2.UP.rotated(rand_rot + deg_to_rad(0)) * Radius
+		var v1 = Center + Vector2.UP.rotated(rand_rot + deg_to_rad(90)) * Radius
+		var v2 = Center + Vector2.UP.rotated(rand_rot + deg_to_rad(180)) * Radius
+		var v3 = Center + Vector2.UP.rotated(rand_rot + deg_to_rad(270)) * Radius
 		segments = [
 			[v0, v1],
 			[v1, v2],
@@ -67,7 +78,7 @@ func generate_shape() -> void:
 		# Pentagram Star (5 points)
 		var v = []
 		for i in range(5):
-			v.append(Center + Vector2.UP.rotated(deg_to_rad(i * 72)) * Radius)
+			v.append(Center + Vector2.UP.rotated(rand_rot + deg_to_rad(i * 72)) * Radius)
 		segments = [
 			[v[0], v[2]],
 			[v[2], v[4]],
@@ -103,7 +114,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func check_draw_at(pos: Vector2) -> void:
 	var made_progress = false
-	var tolerance = 30.0
+	var tolerance = finger_count * 6
 	
 	for segment in current_shape_points:
 		for dot in segment:
