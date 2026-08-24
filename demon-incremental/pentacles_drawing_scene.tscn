@@ -1,0 +1,35 @@
+[gd_scene load_steps=2 format=3 uid="uid://bbyvryktkobaq"]
+
+[ext_resource type="Script" path="res://scripts/night_phase/pentacles_drawing_scene.gd" id="1_script"]
+
+[node name="DrawingMenu" type="Panel"]
+custom_minimum_size = Vector2(400, 310)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -155.0
+offset_right = 200.0
+offset_bottom = 155.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 390.0
+offset_bottom = 33.0
+text = "Active Ritual - Draw Pentacle"
+horizontal_alignment = 1
+
+[node name="CloseDrawingButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 270.0
+offset_right = 260.0
+offset_bottom = 301.0
+text = "Exit Ritual"

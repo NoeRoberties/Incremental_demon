@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="1_py26h"]
+
+[resource]
+script = ExtResource("1_py26h")
+id = "pentacles"
+display_name = "Pentacle Drawings"

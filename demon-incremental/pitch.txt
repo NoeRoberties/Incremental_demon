@@ -1,0 +1,1 @@
+incremental game where the goal is to free a demon locked in a cave. Gameplay alternates between an active night phase, where you draw pentacles for energy and sacrifice sheep on specific altars, and a passive day phase to strategize in a skill tree. Upgrades focus on pentacle power, sheep breeding efficiency, and unlocking new demon powers.

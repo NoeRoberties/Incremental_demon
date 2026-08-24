@@ -1,0 +1,236 @@
+[gd_scene format=3 uid="uid://cr3ode33vmjdu"]
+
+[ext_resource type="Script" uid="uid://bp52l8j2j4wnx" path="res://Cave/cave_scene.gd" id="1_80b6r"]
+[ext_resource type="Script" uid="uid://cxl3qc7cude34" path="res://Cave/camera_2d.gd" id="2_4ut3e"]
+[ext_resource type="Script" uid="uid://d5sul1gpdmpp" path="res://scripts/night_phase/altar_pentacle.gd" id="3_nfjp6"]
+[ext_resource type="Script" uid="uid://3ylmit2u7km7" path="res://scripts/night_phase/altar_sacrifice.gd" id="4_pcej6"]
+[ext_resource type="PackedScene" path="res://building_spot.tscn" id="5_l5oje"]
+[ext_resource type="PackedScene" uid="uid://bbyvryktkobaq" path="res://pentacles_drawing_scene.tscn" id="7_ak2ka"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wm3sd"]
+size = Vector2(80, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ympwq"]
+size = Vector2(80, 50)
+
+[node name="Node2D" type="Node2D" unique_id=939804183]
+script = ExtResource("1_80b6r")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=244260377]
+position = Vector2(0, 200)
+script = ExtResource("2_4ut3e")
+
+[node name="GroundLine" type="Line2D" parent="." unique_id=1485964593]
+points = PackedVector2Array(-1500, 450, 1500, 450)
+default_color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Demon" type="Polygon2D" parent="." unique_id=221288208]
+position = Vector2(0, 450)
+color = Color(1, 0, 0, 1)
+polygon = PackedVector2Array(0, -120, -40, -60, 0, 0, 40, -60)
+
+[node name="Label" type="Label" parent="Demon" unique_id=714752081]
+offset_left = -60.0
+offset_top = -150.0
+offset_right = -60.0
+offset_bottom = -150.0
+text = "LOCKED DEMON"
+
+[node name="PentacleAltar" type="Area2D" parent="." unique_id=918341888]
+position = Vector2(-300, 450)
+script = ExtResource("3_nfjp6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PentacleAltar" unique_id=567667898]
+position = Vector2(0, -25)
+shape = SubResource("RectangleShape2D_wm3sd")
+
+[node name="Visuals" type="Polygon2D" parent="PentacleAltar" unique_id=650833522]
+color = Color(0.627451, 0.1254902, 0.9411765, 1)
+polygon = PackedVector2Array(-40, 0, -25, -50, 25, -50, 40, 0)
+
+[node name="Label" type="Label" parent="PentacleAltar" unique_id=508379495]
+offset_left = -60.0
+offset_top = -80.0
+offset_right = -60.0
+offset_bottom = -80.0
+text = "PENTACLE ALTAR"
+
+[node name="SacrificeAltar" type="Area2D" parent="." unique_id=308471132]
+position = Vector2(300, 450)
+script = ExtResource("4_pcej6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SacrificeAltar" unique_id=1056375019]
+position = Vector2(0, -25)
+shape = SubResource("RectangleShape2D_ympwq")
+
+[node name="Visuals" type="Polygon2D" parent="SacrificeAltar" unique_id=52136205]
+color = Color(0.54509807, 0, 0, 1)
+polygon = PackedVector2Array(-40, 0, -25, -50, 25, -50, 40, 0)
+
+[node name="Label" type="Label" parent="SacrificeAltar" unique_id=1942895723]
+offset_left = -60.0
+offset_top = -80.0
+offset_right = -60.0
+offset_bottom = -80.0
+text = "SACRIFICE ALTAR"
+
+[node name="Spot1" parent="." unique_id=482717145 instance=ExtResource("5_l5oje")]
+position = Vector2(-600, 450)
+
+[node name="Spot2" parent="." unique_id=2116757338 instance=ExtResource("5_l5oje")]
+position = Vector2(-100, 450)
+
+[node name="Spot3" parent="." unique_id=344788917 instance=ExtResource("5_l5oje")]
+position = Vector2(600, 450)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=351621493]
+
+[node name="TopBar" type="Panel" parent="HUD" unique_id=1842289313]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 70.0
+grow_horizontal = 2
+
+[node name="HBox" type="HBoxContainer" parent="HUD/TopBar" unique_id=1956579001]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = -20.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 25
+alignment = 1
+
+[node name="PhaseLabel" type="Label" parent="HUD/TopBar/HBox" unique_id=939207459]
+layout_mode = 2
+text = "Phase: NIGHT"
+vertical_alignment = 1
+
+[node name="TimerProgress" type="ProgressBar" parent="HUD/TopBar/HBox" unique_id=474415159]
+custom_minimum_size = Vector2(120, 24)
+layout_mode = 2
+size_flags_vertical = 4
+show_percentage = false
+
+[node name="StartNightButton" type="Button" parent="HUD/TopBar/HBox" unique_id=870388739]
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Start Night"
+
+[node name="Spacer" type="Control" parent="HUD/TopBar/HBox" unique_id=1237568496]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PowerLabel" type="Label" parent="HUD/TopBar/HBox" unique_id=268882208]
+layout_mode = 2
+text = "Power: 0.0"
+vertical_alignment = 1
+
+[node name="BloodLabel" type="Label" parent="HUD/TopBar/HBox" unique_id=451237448]
+layout_mode = 2
+text = "Blood: 0.0"
+vertical_alignment = 1
+
+[node name="DemonPhaseLabel" type="Label" parent="HUD/TopBar/HBox" unique_id=1088715579]
+layout_mode = 2
+text = "Demon Evolving (Phase 1):"
+vertical_alignment = 1
+
+[node name="DemonProgressBar" type="ProgressBar" parent="HUD/TopBar/HBox" unique_id=140177133]
+custom_minimum_size = Vector2(180, 24)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="BuildMenu" type="Panel" parent="HUD" unique_id=1733138332]
+visible = false
+custom_minimum_size = Vector2(400, 260)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -130.0
+offset_right = 200.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/BuildMenu" unique_id=1576075331]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="HUD/BuildMenu/VBox" unique_id=190957664]
+layout_mode = 2
+text = "Select Building to Construct"
+horizontal_alignment = 1
+
+[node name="BuildPentaclesButton" type="Button" parent="HUD/BuildMenu/VBox" unique_id=1045806630]
+layout_mode = 2
+text = "Build Pentacles (Cost: 10 Power)"
+
+[node name="BuildSheepButton" type="Button" parent="HUD/BuildMenu/VBox" unique_id=162080944]
+layout_mode = 2
+text = "Build Sheep Pasture (Cost: 150 Power)"
+
+[node name="CloseBuildButton" type="Button" parent="HUD/BuildMenu/VBox" unique_id=1252507809]
+layout_mode = 2
+text = "Cancel"
+
+[node name="FingerMenu" type="Panel" parent="HUD" unique_id=1400718157]
+visible = false
+custom_minimum_size = Vector2(400, 260)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -130.0
+offset_right = 200.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/FingerMenu" unique_id=1424085759]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="HUD/FingerMenu/VBox" unique_id=168843529]
+layout_mode = 2
+text = "Sacrifice Altar Menu"
+horizontal_alignment = 1
+
+[node name="WarningLabel" type="Label" parent="HUD/FingerMenu/VBox" unique_id=1873237888]
+layout_mode = 2
+text = "Fingers Left: 10"
+horizontal_alignment = 1
+
+[node name="SacrificeFingerButton" type="Button" parent="HUD/FingerMenu/VBox" unique_id=1237284364]
+layout_mode = 2
+text = "Sacrifice 1 Finger (+500 Blood)"
+
+[node name="CloseFingerButton" type="Button" parent="HUD/FingerMenu/VBox" unique_id=343722806]
+layout_mode = 2
+text = "Close Altar"
+
+[node name="DrawingMenu" parent="HUD" unique_id=1156325712 instance=ExtResource("7_ak2ka")]
+visible = false

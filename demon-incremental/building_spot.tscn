@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/night_phase/building_spot.gd" id="1_kg6il"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_croxp"]
+size = Vector2(65, 45)
+
+[node name="BuildingSpot" type="Area2D" unique_id=482717145]
+script = ExtResource("1_kg6il")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=366873823]
+position = Vector2(0, -22.5)
+shape = SubResource("RectangleShape2D_croxp")
+
+[node name="BaseLine" type="Line2D" parent="." unique_id=1377142343]
+points = PackedVector2Array(-30, 0, 30, 0)
+width = 4.0
+default_color = Color(0.6, 0.4, 0.2, 1)
+
+[node name="Label" type="Label" parent="." unique_id=805063853]
+offset_left = -50.0
+offset_top = 5.0
+offset_right = -50.0
+offset_bottom = 5.0
+text = "BUILD SPOT"
+horizontal_alignment = 1

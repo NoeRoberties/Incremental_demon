@@ -1,0 +1,145 @@
+# res://Cave/cave_scene.gd
+extends Node2D
+
+@onready var demon_power_label: Label = $HUD/TopBar/HBox/PowerLabel
+@onready var blood_label: Label = $HUD/TopBar/HBox/BloodLabel
+@onready var phase_label: Label = $HUD/TopBar/HBox/PhaseLabel
+@onready var timer_progress: ProgressBar = $HUD/TopBar/HBox/TimerProgress
+@onready var start_night_button: Button = $HUD/TopBar/HBox/StartNightButton
+@onready var demon_progress_bar: ProgressBar = $HUD/TopBar/HBox/DemonProgressBar
+@onready var demon_phase_label: Label = $HUD/TopBar/HBox/DemonPhaseLabel
+
+# Popups
+@onready var build_menu: Panel = $HUD/BuildMenu
+@onready var finger_menu: Panel = $HUD/FingerMenu
+@onready var drawing_menu: Panel = $HUD/DrawingMenu
+
+# Build options buttons
+@onready var build_pentacles_btn: Button = $HUD/BuildMenu/VBox/BuildPentaclesButton
+@onready var build_sheep_btn: Button = $HUD/BuildMenu/VBox/BuildSheepButton
+@onready var close_build_btn: Button = $HUD/BuildMenu/VBox/CloseBuildButton
+
+# Finger sacrifice buttons
+@onready var sacrifice_finger_btn: Button = $HUD/FingerMenu/VBox/SacrificeFingerButton
+@onready var close_finger_btn: Button = $HUD/FingerMenu/VBox/CloseFingerButton
+@onready var finger_warning_label: Label = $HUD/FingerMenu/VBox/WarningLabel
+
+# Drawing canvas overlay buttons
+@onready var close_drawing_btn: Button = $HUD/DrawingMenu/CloseDrawingButton
+
+# Track currently selected building spot
+var active_spot: Area2D = null
+
+# Resolve GameState dynamically at runtime
+var game_state: Node = null
+
+func _ready() -> void:
+	game_state = get_node("/root/GameState")
+	
+	# Connect GameState signals
+	game_state.currency_changed.connect(_on_currency_changed)
+	game_state.phase_changed.connect(_on_phase_changed)
+	game_state.night_timer_updated.connect(_on_night_timer_updated)
+	game_state.fingers_changed.connect(_on_fingers_changed)
+	game_state.demon_phase_progressed.connect(_on_demon_phase_progressed)
+	
+	# Connect UI buttons
+	start_night_button.pressed.connect(_on_start_night_pressed)
+	
+	build_pentacles_btn.pressed.connect(func(): _on_build_selected("pentacles"))
+	build_sheep_btn.pressed.connect(func(): _on_build_selected("sheep_pasture"))
+	close_build_btn.pressed.connect(func(): build_menu.hide())
+	
+	sacrifice_finger_btn.pressed.connect(_on_sacrifice_finger_pressed)
+	close_finger_btn.pressed.connect(func(): finger_menu.hide())
+	
+	close_drawing_btn.pressed.connect(func(): drawing_menu.hide())
+	
+	# Connect World Nodes
+	$PentacleAltar.clicked.connect(_on_pentacle_altar_clicked)
+	$SacrificeAltar.clicked_finger_sacrifice.connect(_on_sacrifice_altar_clicked)
+	
+	for spot in [$Spot1, $Spot2, $Spot3]:
+		spot.clicked.connect(_on_building_spot_clicked)
+		
+	# Initial UI update
+	_update_labels()
+	_on_phase_changed("NIGHT" if game_state.current_phase == game_state.GamePhase.NIGHT else "DAY")
+
+func _update_labels() -> void:
+	if not game_state: return
+	demon_power_label.text = "Power: %.1f" % game_state.demon_power
+	blood_label.text = "Blood: %.1f" % game_state.blood
+	
+func _on_currency_changed(type: String, amount: float) -> void:
+	_update_labels()
+
+func _on_phase_changed(phase_name: String) -> void:
+	phase_label.text = "Phase: " + phase_name
+	if phase_name == "DAY":
+		start_night_button.show()
+		timer_progress.hide()
+		# Kick the player out of any open panels when day starts
+		drawing_menu.hide()
+		finger_menu.hide()
+		build_menu.hide()
+	else:
+		start_night_button.hide()
+		timer_progress.show()
+		build_menu.hide()
+		finger_menu.hide()
+
+func _on_night_timer_updated(time_left: float, total_duration: float) -> void:
+	timer_progress.max_value = total_duration
+	timer_progress.value = time_left
+
+func _on_fingers_changed(count: int) -> void:
+	finger_warning_label.text = "Fingers Left: %d" % count
+	if count == 0:
+		finger_warning_label.text += " (CANNOT DRAW)"
+
+func _on_start_night_pressed() -> void:
+	game_state.start_night()
+
+func _on_building_spot_clicked(spot: Area2D) -> void:
+	if game_state.current_phase == game_state.GamePhase.DAY:
+		active_spot = spot
+		if spot.current_building == null:
+			build_menu.show()
+		else:
+			print("Already built: ", spot.current_building.display_name)
+
+func _on_build_selected(building_id: String) -> void:
+	if not active_spot: return
+	
+	var target_building: BuildingData = null
+	for b in game_state.buildings:
+		if b.id == building_id:
+			target_building = b
+			break
+			
+	if target_building:
+		if game_state.buy_building(target_building):
+			active_spot.build_building(target_building)
+			build_menu.hide()
+		else:
+			print("Not enough power to build!")
+
+func _on_pentacle_altar_clicked() -> void:
+	if game_state.current_phase == game_state.GamePhase.NIGHT:
+		drawing_menu.show()
+
+func _on_sacrifice_altar_clicked() -> void:
+	if game_state.current_phase == game_state.GamePhase.NIGHT:
+		_on_fingers_changed(game_state.fingers_count)
+		finger_menu.show()
+
+func _on_sacrifice_finger_pressed() -> void:
+	if game_state.fingers_count > 0:
+		$SacrificeAltar.sacrifice_finger()
+		finger_menu.hide()
+
+func _on_demon_phase_progressed(current_phase: int, progress_ratio: float) -> void:
+	demon_progress_bar.max_value = 100.0
+	demon_progress_bar.value = progress_ratio * 100.0
+	demon_phase_label.text = "Demon Evolving (Phase %d):" % current_phase
