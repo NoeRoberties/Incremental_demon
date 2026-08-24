@@ -43,7 +43,7 @@ var fingers_count: int = 5:
 var is_menu_open: bool = false
 
 # Night phase timer
-var night_duration: float = 30.0
+var night_duration: float = 3.0
 var night_time_left: float = night_duration
 
 # Demon Progression

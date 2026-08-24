@@ -202,6 +202,7 @@ layout_mode = 2
 text = "Cancel"
 
 [node name="FingerMenu" type="Panel" parent="HUD" unique_id=1400718157]
+visible = false
 custom_minimum_size = Vector2(400, 260)
 anchors_preset = 8
 anchor_left = 0.5

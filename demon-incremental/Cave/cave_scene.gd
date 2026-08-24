@@ -66,6 +66,8 @@ func _ready() -> void:
 	
 	for spot in [$Spot1, $Spot2, $Spot3]:
 		spot.clicked.connect(_on_building_spot_clicked)
+		if game_state.current_phase == game_state.GamePhase.NIGHT:
+			spot.hide()
 		
 	# Initial UI update
 	_update_labels()
@@ -88,11 +90,15 @@ func _on_phase_changed(phase_name: String) -> void:
 		drawing_menu.hide()
 		finger_menu.hide()
 		build_menu.hide()
+		for spot in [$Spot1, $Spot2, $Spot3]:
+				spot.show()
 	else:
 		start_night_button.hide()
 		timer_progress.show()
 		build_menu.hide()
 		finger_menu.hide()
+		for spot in [$Spot1, $Spot2, $Spot3]:
+				spot.hide()
 
 func _on_night_timer_updated(time_left: float, total_duration: float) -> void:
 	timer_progress.max_value = total_duration
