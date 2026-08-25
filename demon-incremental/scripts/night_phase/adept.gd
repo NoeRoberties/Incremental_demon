@@ -47,11 +47,13 @@ func _find_stuck_sheep() -> Sprite2D:
 	if not main_scene: return null
 	
 	var pastures = []
-	for spot in [main_scene.get_node_or_null("Spot1"), main_scene.get_node_or_null("Spot2"), main_scene.get_node_or_null("Spot3")]:
-		if spot and spot.current_building and spot.current_building.id == "sheep_pasture":
-			var inst = spot.get_node_or_null("BuildingVisuals")
-			if inst:
-				pastures.append(inst)
+	var spots_container = main_scene.get_node_or_null("BuildingSpots")
+	if spots_container:
+		for spot in spots_container.get_children():
+			if spot and spot.current_building and spot.current_building.id == "sheep_pasture":
+				var inst = spot.get_node_or_null("BuildingVisuals")
+				if inst:
+					pastures.append(inst)
 				
 	if pastures.size() == 0:
 		return null

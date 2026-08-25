@@ -4,9 +4,8 @@
 [ext_resource type="Script" uid="uid://cxl3qc7cude34" path="res://Cave/camera_2d.gd" id="2_4ut3e"]
 [ext_resource type="Script" uid="uid://d5sul1gpdmpp" path="res://scripts/night_phase/altar_pentacle.gd" id="3_nfjp6"]
 [ext_resource type="Script" uid="uid://3ylmit2u7km7" path="res://scripts/night_phase/altar_sacrifice.gd" id="4_pcej6"]
-[ext_resource type="PackedScene" path="res://building_spot.tscn" id="5_l5oje"]
 [ext_resource type="PackedScene" uid="uid://bbyvryktkobaq" path="res://pentacles_drawing_scene.tscn" id="7_ak2ka"]
-[ext_resource type="PackedScene" path="res://skill_tree_scene.tscn" id="8_skill_tree"]
+[ext_resource type="PackedScene" uid="uid://c6wq0c54sdy2g" path="res://skill_tree_scene.tscn" id="8_skill_tree"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wm3sd"]
 size = Vector2(80, 50)
@@ -23,6 +22,12 @@ script = ExtResource("1_80b6r")
 [node name="Camera2D" type="Camera2D" parent="." unique_id=244260377]
 position = Vector2(0, 200)
 script = ExtResource("2_4ut3e")
+
+[node name="StaticBody2D" type="Polygon2D" parent="." unique_id=27196995]
+position = Vector2(-127.93005, 0)
+scale = Vector2(1.0859745, 1)
+color = Color(0.031740222, 0.00511894, 0.10890854, 1)
+polygon = PackedVector2Array(-1238, 312, -1108, -72, -833, -494, -208, -586, 313, -615, 707, -563, 1023, -428, 1207, -225, 1320, 32, 1415, 343, 1488, 447, -1257, 451)
 
 [node name="GroundLine" type="Line2D" parent="." unique_id=1485964593]
 points = PackedVector2Array(-1500, 450, 1500, 450)
@@ -77,15 +82,6 @@ offset_top = -80.0
 offset_right = -60.0
 offset_bottom = -80.0
 text = "SACRIFICE ALTAR"
-
-[node name="Spot1" parent="." unique_id=482717145 instance=ExtResource("5_l5oje")]
-position = Vector2(-600, 450)
-
-[node name="Spot2" parent="." unique_id=2116757338 instance=ExtResource("5_l5oje")]
-position = Vector2(-100, 450)
-
-[node name="Spot3" parent="." unique_id=344788917 instance=ExtResource("5_l5oje")]
-position = Vector2(600, 450)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=351621493]
 

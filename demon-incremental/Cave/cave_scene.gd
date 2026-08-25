@@ -30,6 +30,7 @@ extends Node2D
 
 # Track currently selected building spot
 var active_spot: Area2D = null
+var spots: Array[Area2D] = []
 
 # Resolve GameState dynamically at runtime
 var game_state: Node = null
@@ -65,11 +66,24 @@ func _ready() -> void:
 	# Connect World Nodes
 	$PentacleAltar.clicked.connect(_on_pentacle_altar_clicked)
 	$SacrificeAltar.clicked_finger_sacrifice.connect(_on_sacrifice_altar_clicked)
-	
-	for spot in [$Spot1, $Spot2, $Spot3]:
-		spot.clicked.connect(_on_building_spot_clicked)
-		if game_state.current_phase == game_state.GamePhase.NIGHT:
-			spot.hide()
+			
+	# Instantiating 10 building spots programmatically under the BuildingSpots container
+	var spots_container = get_node_or_null("BuildingSpots")
+	if not spots_container:
+		spots_container = Node2D.new()
+		spots_container.name = "BuildingSpots"
+		add_child(spots_container)
+		
+	print("[DEBUG] BuildingSpots container found: ", spots_container)
+	if spots_container:
+		for i in range(10):
+			var spot = load("res://building_spot.tscn").instantiate()
+			spot.name = "Spot_" + str(i)
+			spot.position = Vector2((i - 4.5) * 300.0, 450)
+			spot.clicked.connect(_on_building_spot_clicked)
+			spots_container.add_child(spot)
+			spots.append(spot)
+			print("[DEBUG] Programmatically spawned spot: ", spot.name, " at position: ", spot.position)
 		
 	# Initial UI update
 	_update_labels()
@@ -93,19 +107,15 @@ func _on_phase_changed(phase_name: String) -> void:
 		finger_menu.hide()
 		build_menu.hide()
 		skill_tree_menu.show()
-		for spot in [$Spot1, $Spot2, $Spot3]:
-				spot.show()
 	else:
 		start_night_button.hide()
 		timer_progress.show()
 		build_menu.hide()
 		finger_menu.hide()
 		skill_tree_menu.hide()
-		for spot in [$Spot1, $Spot2, $Spot3]:
-				if spot.current_building != null:
-					spot.show()
-				else:
-					spot.hide()
+		
+	for spot in spots:
+		spot.show()
 
 func _on_night_timer_updated(time_left: float, total_duration: float) -> void:
 	timer_progress.max_value = total_duration
@@ -170,7 +180,7 @@ func _update_menu_open_state() -> void:
 		game_state.is_menu_open = build_menu.visible or finger_menu.visible or drawing_menu.visible or skill_tree_menu.visible
 
 func get_first_empty_spot() -> Area2D:
-	for spot in [$Spot1, $Spot2, $Spot3]:
+	for spot in spots:
 		if spot.current_building == null:
 			return spot
 	return null
@@ -184,7 +194,7 @@ func _update_adepts() -> void:
 	
 	# 1. Update Pentacle Adepts (distributed on Altar and built spots)
 	var pentacle_spots = [$PentacleAltar]
-	for spot in [$Spot1, $Spot2, $Spot3]:
+	for spot in spots:
 		if spot.current_building and spot.current_building.id == "pentacles":
 			pentacle_spots.append(spot)
 		else:
