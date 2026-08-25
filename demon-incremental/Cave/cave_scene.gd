@@ -182,41 +182,81 @@ func _process(delta: float) -> void:
 func _update_adepts() -> void:
 	if not game_state: return
 	
-	# Group spots by building ID
-	var spots_by_id = {
-		"pentacles": [$PentacleAltar],
-		"sheep_pasture": []
-	}
-	
+	# 1. Update Pentacle Adepts (distributed on Altar and built spots)
+	var pentacle_spots = [$PentacleAltar]
 	for spot in [$Spot1, $Spot2, $Spot3]:
-		if spot.current_building:
-			var bid = spot.current_building.id
-			if bid in spots_by_id:
-				spots_by_id[bid].append(spot)
+		if spot.current_building and spot.current_building.id == "pentacles":
+			pentacle_spots.append(spot)
 		else:
-			# Ensure empty spots have 0 adepts
-			spot.sync_adepts(0)
+			if not spot.current_building or spot.current_building.id != "pentacles":
+				spot.sync_adepts(0)
 				
-	# Distribute total hired adepts for each building type
-	for bid in ["pentacles", "sheep_pasture"]:
-		var b_data: BuildingData = null
-		for b in game_state.buildings:
-			if b.id == bid:
-				b_data = b
-				break
-				
-		if not b_data: continue
-		
-		var target_spots = spots_by_id[bid]
-		var total_adepts = b_data.adept_count
-		
-		if target_spots.size() == 0:
-			continue
+	var b_pentacles = null
+	for b in game_state.buildings:
+		if b.id == "pentacles":
+			b_pentacles = b
+			break
 			
-		for i in range(target_spots.size()):
-			var spot = target_spots[i]
-			var target_count = total_adepts / target_spots.size()
-			if i < total_adepts % target_spots.size():
+	if b_pentacles:
+		var total_p_adepts = b_pentacles.adept_count
+		for i in range(pentacle_spots.size()):
+			var spot = pentacle_spots[i]
+			var target_count = total_p_adepts / pentacle_spots.size()
+			if i < total_p_adepts % pentacle_spots.size():
 				target_count += 1
-				
 			spot.sync_adepts(target_count)
+			
+	# 2. Update Sheep Adepts (placed in center of cave below floor, spreading out)
+	var b_sheep = null
+	for b in game_state.buildings:
+		if b.id == "sheep_pasture":
+			b_sheep = b
+			break
+			
+	if b_sheep:
+		var total_s_adepts = b_sheep.adept_count
+		_sync_central_sheep_adepts(total_s_adepts)
+
+func _sync_central_sheep_adepts(target_count: int) -> void:
+	# Check if container node "SheepAdepts" exists, if not create it
+	var container = get_node_or_null("SheepAdepts")
+	if not container:
+		container = Node2D.new()
+		container.name = "SheepAdepts"
+		add_child(container)
+		
+	var current_adepts = []
+	for child in container.get_children():
+		current_adepts.append(child)
+		
+	# Remove excess
+	while current_adepts.size() > target_count:
+		var a = current_adepts.pop_back()
+		a.queue_free()
+		
+	# Spawn missing
+	while current_adepts.size() < target_count:
+		var adept = Node2D.new()
+		adept.name = "Adept_" + str(current_adepts.size())
+		adept.set_script(load("res://scripts/night_phase/adept.gd"))
+		adept.set_meta("building_id", "sheep_pasture")
+		
+		var sprite = Sprite2D.new()
+		sprite.name = "Sprite"
+		sprite.texture = load("res://icon.svg")
+		sprite.scale = Vector2(0.15, 0.15)
+		# Hooded cultist dark purple tint
+		sprite.self_modulate = Color(0.25, 0.15, 0.35)
+		adept.add_child(sprite)
+		
+		container.add_child(adept)
+		current_adepts.append(adept)
+		
+	# Distribute positions (horizontal line below floor, centered at x=0)
+	var N = current_adepts.size()
+	for i in range(N):
+		var adept = current_adepts[i]
+		var target_x = (i - (N - 1) / 2.0) * 25.0
+		# Place them at y=525 (which is 75px below ground line y=450)
+		adept.position = Vector2(target_x, 525)
+		adept.set_meta("adept_index", i)

@@ -8,9 +8,11 @@ var original_global_position: Vector2 = Vector2()
 
 func _ready() -> void:
 	game_state = get_node("/root/GameState")
+	add_to_group("sheeps")
 
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree(): return
+	if has_meta("carried") and get_meta("carried"): return
 	
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:

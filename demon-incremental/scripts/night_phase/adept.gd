@@ -29,8 +29,67 @@ func _process(delta: float) -> void:
 	# Cooldown handling
 	cooldown_timer -= delta
 	if cooldown_timer <= 0.0:
-		cooldown_timer = get_cooldown_duration()
-		_perform_ritual(sprite)
+		if building_id == "sheep_pasture":
+			var targeted_sheep = _find_stuck_sheep()
+			if targeted_sheep:
+				targeted_sheep.set_meta("carried", true)
+				cooldown_timer = get_cooldown_duration()
+				_carry_sheep_to_altar(targeted_sheep, sprite)
+			else:
+				# Keep cooldown at 0.0 to immediately grab a sheep once one spawns
+				cooldown_timer = 0.0
+		else:
+			cooldown_timer = get_cooldown_duration()
+			_perform_ritual(sprite)
+
+func _find_stuck_sheep() -> Sprite2D:
+	var main_scene = get_tree().current_scene
+	if not main_scene: return null
+	
+	var pastures = []
+	for spot in [main_scene.get_node_or_null("Spot1"), main_scene.get_node_or_null("Spot2"), main_scene.get_node_or_null("Spot3")]:
+		if spot and spot.current_building and spot.current_building.id == "sheep_pasture":
+			var inst = spot.get_node_or_null("BuildingVisuals")
+			if inst:
+				pastures.append(inst)
+				
+	if pastures.size() == 0:
+		return null
+		
+	var idx = get_meta("adept_index") if has_meta("adept_index") else 0
+	var target_pasture = pastures[idx % pastures.size()]
+	
+	var sheeps = get_tree().get_nodes_in_group("sheeps")
+	for s in sheeps:
+		if is_instance_valid(s) and s is Sprite2D:
+			if s.get_parent() == target_pasture:
+				var is_dragged = s.has_method("is_currently_dragging") and s.is_currently_dragging()
+				var is_carried = s.has_meta("carried") and s.get_meta("carried")
+				if not is_dragged and not is_carried:
+					return s
+	return null
+
+func _carry_sheep_to_altar(sheep: Sprite2D, sprite: Sprite2D) -> void:
+	if sprite:
+		var tween = create_tween()
+		tween.tween_property(sprite, "position:y", -12.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(sprite, "position:y", 0.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		
+	var main_scene = get_tree().current_scene
+	var altar = main_scene.get_node_or_null("SacrificeAltar")
+	if altar and is_instance_valid(sheep):
+		var tween = create_tween()
+		# Telekinetic float to the Sacrifice Altar
+		tween.tween_property(sheep, "global_position", altar.global_position + Vector2(0, -25), 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		# Add a float wiggle
+		tween.parallel().tween_property(sheep, "rotation", 0.5, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(sheep, "rotation", -0.5, 0.75).set_delay(0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		
+		# When sheep arrives, sacrifice it
+		tween.chain().tween_callback(func():
+			if is_instance_valid(sheep) and is_instance_valid(altar):
+				sheep._on_dropped()
+		)
 
 func get_cooldown_duration() -> float:
 	if not game_state: return base_cooldown
