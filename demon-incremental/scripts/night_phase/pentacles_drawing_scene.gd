@@ -165,6 +165,11 @@ func give_reward() -> void:
 		var reward = 75.0 * phase * speed_modifier * pentacle_mult
 		game_state.demon_power += reward
 		game_state.demon_progress += reward
+		
+		# Spawn floating reward text at the center of the drawing canvas
+		var FloatingText = load("res://scripts/floating_text.gd")
+		if FloatingText:
+			FloatingText.create(self, "+%d Power" % int(reward), Center, Color(0.95, 0.75, 0.15), false)
 
 func _draw() -> void:
 	# 1. Draw outer circle

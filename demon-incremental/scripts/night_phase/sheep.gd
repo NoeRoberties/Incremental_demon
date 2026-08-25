@@ -60,6 +60,12 @@ func _on_dropped() -> void:
 		game_state.blood += reward
 		game_state.demon_power += reward
 		
+		# Spawn floating reward texts in the main cave scene
+		var FloatingText = load("res://scripts/floating_text.gd")
+		if FloatingText:
+			FloatingText.create(main_scene, "+%d Blood" % int(reward), altar.global_position + Vector2(-40, -20), Color(0.95, 0.25, 0.25), true)
+			FloatingText.create(main_scene, "+%d Power" % int(reward), altar.global_position + Vector2(40, -20), Color(0.95, 0.75, 0.15), true)
+		
 		queue_free()
 	else:
 		# Smooth slide back to the original position
