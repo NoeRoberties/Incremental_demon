@@ -109,19 +109,8 @@ func load_all_buildings() -> void:
 	buildings_loaded.emit()
 
 func _process_passive_generation(delta: float) -> void:
-	var total_passive_power := 0.0
-	for building in buildings:
-		var income = building.get_passive_income()
-		if building.id == "pentacles":
-			income *= (1.0 + upgrade_pentacle_adepts_efficiency_tier * 0.20)
-		elif building.id == "sheep_pasture":
-			income *= (1.0 + upgrade_sheep_income_tier * 0.25)
-			income *= (1.0 + upgrade_sheep_adepts_efficiency_tier * 0.20)
-		total_passive_power += income
-	
-	var gained = total_passive_power * delta
-	demon_power += gained
-	demon_progress += gained
+	# Disabled. Passive generation is handled by physical adepts dynamically.
+	pass
 
 func _process_power_decay(delta: float) -> void:
 	# Decay only affects freeing progress (demon_progress), not spendable currency

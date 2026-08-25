@@ -60,3 +60,42 @@ func build_building(building_data: BuildingData) -> void:
 		poly.polygon = PackedVector2Array([Vector2(0, -20), Vector2(-20, -10), Vector2(-10, 10), Vector2(10, 10), Vector2(20, -10)])
 		poly.color = Color.GRAY
 		building_instance.add_child(poly)
+
+func sync_adepts(target_count: int) -> void:
+	if not current_building:
+		# Remove all physical adepts
+		for child in get_children():
+			if child.name.begins_with("Adept_"):
+				child.queue_free()
+		return
+		
+	# Find current physical adepts
+	var current_adepts = []
+	for child in get_children():
+		if child.name.begins_with("Adept_"):
+			current_adepts.append(child)
+			
+	# Remove excess
+	while current_adepts.size() > target_count:
+		var a = current_adepts.pop_back()
+		a.queue_free()
+		
+	# Spawn missing
+	while current_adepts.size() < target_count:
+		var adept = Node2D.new()
+		adept.name = "Adept_" + str(current_adepts.size())
+		adept.set_script(load("res://scripts/night_phase/adept.gd"))
+		adept.set_meta("building_id", current_building.id)
+		
+		var sprite = Sprite2D.new()
+		sprite.name = "Sprite"
+		sprite.texture = load("res://icon.svg")
+		sprite.scale = Vector2(0.15, 0.15)
+		# Hooded cultist dark purple tint
+		sprite.self_modulate = Color(0.25, 0.15, 0.35)
+		adept.add_child(sprite)
+		
+		# Offset position around the building spot
+		adept.position = Vector2(randf_range(-55.0, 55.0), randf_range(15.0, 35.0))
+		add_child(adept)
+		current_adepts.append(adept)

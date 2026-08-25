@@ -174,3 +174,49 @@ func get_first_empty_spot() -> Area2D:
 		if spot.current_building == null:
 			return spot
 	return null
+
+func _process(delta: float) -> void:
+	_update_labels()
+	_update_adepts()
+
+func _update_adepts() -> void:
+	if not game_state: return
+	
+	# Group spots by building ID
+	var spots_by_id = {
+		"pentacles": [$PentacleAltar],
+		"sheep_pasture": []
+	}
+	
+	for spot in [$Spot1, $Spot2, $Spot3]:
+		if spot.current_building:
+			var bid = spot.current_building.id
+			if bid in spots_by_id:
+				spots_by_id[bid].append(spot)
+		else:
+			# Ensure empty spots have 0 adepts
+			spot.sync_adepts(0)
+				
+	# Distribute total hired adepts for each building type
+	for bid in ["pentacles", "sheep_pasture"]:
+		var b_data: BuildingData = null
+		for b in game_state.buildings:
+			if b.id == bid:
+				b_data = b
+				break
+				
+		if not b_data: continue
+		
+		var target_spots = spots_by_id[bid]
+		var total_adepts = b_data.adept_count
+		
+		if target_spots.size() == 0:
+			continue
+			
+		for i in range(target_spots.size()):
+			var spot = target_spots[i]
+			var target_count = total_adepts / target_spots.size()
+			if i < total_adepts % target_spots.size():
+				target_count += 1
+				
+			spot.sync_adepts(target_count)
