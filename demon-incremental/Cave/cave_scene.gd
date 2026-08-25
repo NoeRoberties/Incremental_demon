@@ -13,6 +13,7 @@ extends Node2D
 @onready var build_menu: Panel = $HUD/BuildMenu
 @onready var finger_menu: Panel = $HUD/FingerMenu
 @onready var drawing_menu: Panel = $HUD/DrawingMenu
+@onready var skill_tree_menu: Panel = $HUD/SkillTreeMenu
 
 # Build options buttons
 @onready var build_pentacles_btn: Button = $HUD/BuildMenu/VBox/BuildPentaclesButton
@@ -59,6 +60,7 @@ func _ready() -> void:
 	build_menu.visibility_changed.connect(_update_menu_open_state)
 	finger_menu.visibility_changed.connect(_update_menu_open_state)
 	drawing_menu.visibility_changed.connect(_update_menu_open_state)
+	skill_tree_menu.visibility_changed.connect(_update_menu_open_state)
 	
 	# Connect World Nodes
 	$PentacleAltar.clicked.connect(_on_pentacle_altar_clicked)
@@ -90,6 +92,7 @@ func _on_phase_changed(phase_name: String) -> void:
 		drawing_menu.hide()
 		finger_menu.hide()
 		build_menu.hide()
+		skill_tree_menu.show()
 		for spot in [$Spot1, $Spot2, $Spot3]:
 				spot.show()
 	else:
@@ -97,6 +100,7 @@ func _on_phase_changed(phase_name: String) -> void:
 		timer_progress.show()
 		build_menu.hide()
 		finger_menu.hide()
+		skill_tree_menu.hide()
 		for spot in [$Spot1, $Spot2, $Spot3]:
 				spot.hide()
 
@@ -160,4 +164,10 @@ func _on_demon_phase_progressed(current_phase: int, progress_ratio: float) -> vo
 
 func _update_menu_open_state() -> void:
 	if game_state:
-		game_state.is_menu_open = build_menu.visible or finger_menu.visible or drawing_menu.visible
+		game_state.is_menu_open = build_menu.visible or finger_menu.visible or drawing_menu.visible or skill_tree_menu.visible
+
+func get_first_empty_spot() -> Area2D:
+	for spot in [$Spot1, $Spot2, $Spot3]:
+		if spot.current_building == null:
+			return spot
+	return null

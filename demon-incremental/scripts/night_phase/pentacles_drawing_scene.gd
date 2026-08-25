@@ -160,8 +160,9 @@ func give_reward() -> void:
 		var fingers = game_state.fingers_count
 		var speed_modifier = fingers / 10.0
 		
-		# Base drawing reward scales with phase
-		var reward = 75.0 * phase * speed_modifier
+		# Base drawing reward scales with phase and pentacles income upgrade
+		var pentacle_mult = 1.0 + game_state.upgrade_pentacles_income_tier * 0.25
+		var reward = 75.0 * phase * speed_modifier * pentacle_mult
 		game_state.demon_power += reward
 		game_state.demon_progress += reward
 

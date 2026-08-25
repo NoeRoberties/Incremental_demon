@@ -57,6 +57,15 @@ var decay_reduction_upgrade: float = 0.0     # 0.0 to 1.0 (from skill tree upgra
 # Cached Buildings
 var buildings: Array[BuildingData] = []
 
+# Upgrade tiers
+var upgrade_pentacles_income_tier: int = 0
+var upgrade_sheep_income_tier: int = 0
+var upgrade_special_sheep_spawn_tier: int = 0
+var upgrade_pentacle_adepts_efficiency_tier: int = 0
+var upgrade_sheep_adepts_efficiency_tier: int = 0
+
+var is_tree_started: bool = false
+
 func _ready() -> void:
 	load_all_buildings()
 	start_night()
@@ -102,7 +111,13 @@ func load_all_buildings() -> void:
 func _process_passive_generation(delta: float) -> void:
 	var total_passive_power := 0.0
 	for building in buildings:
-		total_passive_power += building.get_passive_income()
+		var income = building.get_passive_income()
+		if building.id == "pentacles":
+			income *= (1.0 + upgrade_pentacle_adepts_efficiency_tier * 0.20)
+		elif building.id == "sheep_pasture":
+			income *= (1.0 + upgrade_sheep_income_tier * 0.25)
+			income *= (1.0 + upgrade_sheep_adepts_efficiency_tier * 0.20)
+		total_passive_power += income
 	
 	var gained = total_passive_power * delta
 	demon_power += gained
@@ -128,6 +143,38 @@ func buy_adept(building: BuildingData) -> bool:
 	if blood >= cost:
 		blood -= cost
 		building.adept_count += 1
+		return true
+	return false
+
+func get_upgrade_cost(upgrade_type: String) -> float:
+	match upgrade_type:
+		"pentacles_income":
+			return 50.0 * pow(1.5, upgrade_pentacles_income_tier)
+		"sheep_income":
+			return 100.0 * pow(1.6, upgrade_sheep_income_tier)
+		"special_sheep":
+			return 120.0 * pow(1.5, upgrade_special_sheep_spawn_tier)
+		"pentacle_adept_efficiency":
+			return 80.0 * pow(1.7, upgrade_pentacle_adepts_efficiency_tier)
+		"sheep_adept_efficiency":
+			return 80.0 * pow(1.7, upgrade_sheep_adepts_efficiency_tier)
+	return 0.0
+
+func buy_upgrade(upgrade_type: String) -> bool:
+	var cost = get_upgrade_cost(upgrade_type)
+	if demon_power >= cost:
+		demon_power -= cost
+		match upgrade_type:
+			"pentacles_income":
+				upgrade_pentacles_income_tier += 1
+			"sheep_income":
+				upgrade_sheep_income_tier += 1
+			"special_sheep":
+				upgrade_special_sheep_spawn_tier += 1
+			"pentacle_adept_efficiency":
+				upgrade_pentacle_adepts_efficiency_tier += 1
+			"sheep_adept_efficiency":
+				upgrade_sheep_adepts_efficiency_tier += 1
 		return true
 	return false
 
