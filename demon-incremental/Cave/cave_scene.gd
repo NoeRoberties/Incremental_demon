@@ -102,7 +102,10 @@ func _on_phase_changed(phase_name: String) -> void:
 		finger_menu.hide()
 		skill_tree_menu.hide()
 		for spot in [$Spot1, $Spot2, $Spot3]:
-				spot.hide()
+				if spot.current_building != null:
+					spot.show()
+				else:
+					spot.hide()
 
 func _on_night_timer_updated(time_left: float, total_duration: float) -> void:
 	timer_progress.max_value = total_duration
